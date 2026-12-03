@@ -1,0 +1,80 @@
+﻿erDiagram
+    direction LR
+
+    SITES ||--o{ METERS : contains
+    METER_TYPES ||--o{ METERS : classifies
+    METERS ||--o{ METER_READINGS : records
+    USERS ||--o{ METER_READINGS : captures
+    USERS ||--o{ USER_ROLES : assigned
+    ROLES ||--o{ USER_ROLES : grants
+    METER_READINGS ||--o| ELECTRICITY_READINGS : "electricity detail (XOR)"
+    METER_READINGS ||--o| WATER_READINGS : "water detail (XOR)"
+    METER_READINGS ||--o| OTHER_METER_READINGS : "custom type detail (XOR)"
+
+    SITES {
+        bigint id PK
+        string name
+        string code UK
+        string address
+    }
+    METER_TYPES {
+        bigint id PK
+        string name UK "ELECTRICITY, WATER, or custom"
+        string description
+    }
+    METERS {
+        bigint id PK
+        bigint site_id FK
+        bigint meter_type_id FK
+        string meter_number
+    }
+    USERS {
+        bigint id PK
+        string name
+        string username UK
+        string email UK
+    }
+    ROLES {
+        bigint id PK
+        string name UK
+        string description
+    }
+    USER_ROLES {
+        bigint user_id PK, FK
+        bigint role_id PK, FK
+    }
+    METER_READINGS {
+        bigint id PK "shared sequence"
+        bigint meter_id FK
+        bigint captured_by FK
+        string reading_kind "ELECTRICITY, WATER, OTHER"
+        datetime created_at
+        datetime updated_at
+    }
+    ELECTRICITY_READINGS {
+        bigint reading_id PK, FK
+        decimal reading_value
+        string reading_unit
+        datetime reading_timestamp
+        decimal ocr_value
+        decimal ocr_confidence
+        jsonb ocr_response
+    }
+    WATER_READINGS {
+        bigint reading_id PK, FK
+        decimal reading_value
+        string reading_unit
+        datetime reading_timestamp
+        decimal ocr_value
+        decimal ocr_confidence
+        jsonb ocr_response
+    }
+    OTHER_METER_READINGS {
+        bigint reading_id PK, FK
+        decimal reading_value
+        string reading_unit
+        datetime reading_timestamp
+        decimal ocr_value
+        decimal ocr_confidence
+        jsonb ocr_response
+    }

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153d3b">
+    <title>Campus Utilities Metering</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div>
+          <p class="eyebrow">Campus utilities</p>
+          <h1>Meter readings</h1>
+        </div>
+        <span class="site-mark" aria-hidden="true">CU</span>
+      </header>
+
+      <main>
+        <section id="sign-in-view" class="panel auth-panel">
+          <p class="eyebrow">Welcome</p>
+          <h2>Sign in</h2>
+          <p class="intro-copy">Use your campus utilities account to continue.</p>
+          <form id="sign-in-form">
+            <p>
+              <label for="username">Username</label>
+              <input id="username" name="username" autocomplete="username" required>
+            </p>
+            <p>
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </p>
+            <button id="sign-in-button" type="submit">Sign in</button>
+          </form>
+          <p id="sign-in-message" class="status-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="workspace-view" class="workspace" hidden>
+          <header class="workspace-toolbar">
+            <p class="account-line">Signed in as <strong id="user-name"></strong> <span>(<span id="user-username"></span>)</span></p>
+            <nav class="workspace-nav" aria-label="Workspace">
+              <button type="button" data-view-target="dashboard-view">Dashboard</button>
+              <button id="open-reading-button" type="button" data-view-target="reading-view" hidden>Add reading</button>
+              <button id="open-manage-button" type="button" data-view-target="manage-view" hidden>Manage records</button>
+              <button id="sign-out-button" class="button-secondary" type="button">Sign out</button>
+            </nav>
+          </header>
+
+          <section id="dashboard-view" class="panel view-panel" data-view>
+            <div class="section-heading">
+              <div><p class="eyebrow">Overview</p><h2>Dashboard</h2></div>
+              <button id="refresh-dashboard-button" class="button-secondary" type="button">Refresh</button>
+            </div>
+            <p id="dashboard-message" class="status-message" role="status" aria-live="polite"></p>
+            <dl class="summary-grid">
+              <div><dt>Sites</dt><dd id="site-count">—</dd></div>
+              <div><dt>Electricity meters</dt><dd id="electricity-meter-count">—</dd></div>
+              <div><dt>Water meters</dt><dd id="water-meter-count">—</dd></div>
+            </dl>
+            <div class="data-section">
+              <h3>Readings in the last 30 days</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Unit</th><th scope="col">Total</th></tr></thead>
+                  <tbody id="reading-totals-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="data-section">
+              <h3>Recent readings</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Time</th><th scope="col">Site</th><th scope="col">Meter</th><th scope="col">Value</th><th scope="col">Unit</th></tr></thead>
+                  <tbody id="recent-readings-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="reading-view" class="panel view-panel" data-view hidden>
+            <div class="section-heading"><div><p class="eyebrow">Record a measurement</p><h2>Add reading</h2></div></div>
+            <p id="reading-reference-message" class="status-message" role="status" aria-live="polite"></p>
+            <form id="reading-form" class="form-grid">
+              <p>
+                <label for="reading-site">Site</label>
+                <input id="reading-site" list="reading-site-options" autocomplete="off" required>
+                <datalist id="reading-site-options"></datalist>
+              </p>
+              <p>
+                <label for="reading-type">Meter type</label>
+                <select id="reading-type" required></select>
+              </p>
+              <p>
+                <label for="reading-meter">Meter</label>
+                <select id="reading-meter" required></select>
+              </p>
+              <p>
+                <label for="reading-value">Reading value</label>
+                <input id="reading-value" type="number" min="0" step="0.000001" required>
+              </p>
+              <p id="reading-unit-choice-row">
+                <label for="reading-unit-choice">Unit</label>
+                <select id="reading-unit-choice" required></select>
+              </p>
+              <p id="reading-unit-custom-row" hidden>
+                <label for="reading-unit-custom">Unit</label>
+                <input id="reading-unit-custom" maxlength="30">
+              </p>
+              <p>
+                <label for="reading-time">Reading date and time</label>
+                <input id="reading-time" type="datetime-local" required>
+              </p>
+              <div class="form-actions">
+                <button id="submit-reading-button" type="submit">Save reading</button>
+                <button class="button-secondary" type="button" data-view-target="dashboard-view">Back to dashboard</button>
+              </div>
+            </form>
+            <p id="reading-message" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section id="manage-view" class="panel view-panel" data-view hidden>
+            <div class="section-heading"><div><p class="eyebrow">Administrator</p><h2>Manage records</h2></div></div>
+            <p id="reference-load-message" class="status-message" role="status" aria-live="polite"></p>
+            <div class="reference-grid">
+              <section class="reference-card">
+                <h3>Create site</h3>
+                <form id="site-form">
+                  <p><label for="site-name">Name</label><input id="site-name" name="name" required maxlength="150"></p>
+                  <p><label for="site-code">Code</label><input id="site-code" name="code" required maxlength="100"></p>
+                  <p><label for="site-address">Address <span class="optional-label">(optional)</span></label><input id="site-address" name="address" maxlength="500"></p>
+                  <button type="submit">Create site</button>
+                </form>
+                <p id="site-message" class="status-message" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="reference-card">
+                <h3>Create meter type</h3>
+                <form id="meter-type-form">
+                  <p><label for="meter-type-name">Name</label><input id="meter-type-name" name="name" required maxlength="50"></p>
+                  <p><label for="meter-type-description">Description <span class="optional-label">(optional)</span></label><input id="meter-type-description" name="description" maxlength="255"></p>
+                  <button type="submit">Create meter type</button>
+                </form>
+                <p id="meter-type-message" class="status-message" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="reference-card">
+                <h3>Create meter</h3>
+                <form id="meter-form">
+                  <p><label for="meter-site">Site</label><select id="meter-site" name="site_id" required></select></p>
+                  <p><label for="meter-type">Meter type</label><select id="meter-type" name="meter_type_id" required></select></p>
+                  <p><label for="meter-number">Meter number</label><input id="meter-number" name="meter_number" required maxlength="100"></p>
+                  <button type="submit">Create meter</button>
+                </form>
+                <p id="meter-message" class="status-message" role="status" aria-live="polite"></p>
+              </section>
+            </div>
+            <div class="form-actions"><button class="button-secondary" type="button" data-view-target="dashboard-view">Back to dashboard</button></div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
