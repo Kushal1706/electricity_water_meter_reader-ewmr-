@@ -154,6 +154,30 @@
                 </form>
                 <p id="meter-message" class="status-message" role="status" aria-live="polite"></p>
               </section>
+
+              <section class="reference-card">
+                <h3>Add user</h3>
+                <form id="user-form">
+                  <p><label for="user-name-input">Name</label><input id="user-name-input" name="name" required maxlength="150"></p>
+                  <p><label for="user-username-input">Username</label><input id="user-username-input" name="username" required maxlength="100" autocomplete="off"></p>
+                  <p><label for="user-email-input">Email</label><input id="user-email-input" name="email" type="email" required maxlength="255"></p>
+                  <p><label for="user-password-input">Password</label><input id="user-password-input" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"><small>At least 12 characters.</small></p>
+                  <p><label for="user-role-input">Role</label><select id="user-role-input" name="role" required><option value="READER">Reader</option><option value="OPERATOR">Operator</option><option value="ADMIN">Admin</option></select></p>
+                  <button type="submit">Add user</button>
+                </form>
+                <p id="user-message" class="status-message" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="reference-card user-list-card">
+                <div class="section-heading"><h3>Users</h3><button id="refresh-users-button" class="button-secondary" type="button">Refresh</button></div>
+                <p id="users-message" class="status-message" role="status" aria-live="polite"></p>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Action</th></tr></thead>
+                    <tbody id="users-body"></tbody>
+                  </table>
+                </div>
+              </section>
             </div>
             <div class="form-actions"><button class="button-secondary" type="button" data-view-target="dashboard-view">Back to dashboard</button></div>
           </section>
