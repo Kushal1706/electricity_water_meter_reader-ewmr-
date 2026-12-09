@@ -184,6 +184,93 @@ async function loadWorkspaceData() {
   await loadDashboard()
 }
 
+async function loadUsers() {
+  if (!session) return
+  const message = document.querySelector('#users-message')
+  const body = document.querySelector('#users-body')
+  setMessage(message, 'Loading users…')
+  try {
+    const users = await fetchAll('/users', session.accessToken)
+    body.replaceChildren(...(users.length ? users.map((user) => {
+      const row = document.createElement('tr')
+      for (const value of [user.name, user.username, user.email, user.roles.join(', ') || 'No role']) {
+        const cell = document.createElement('td')
+        cell.textContent = value
+        row.append(cell)
+      }
+      const actionCell = document.createElement('td')
+      const removeButton = document.createElement('button')
+      removeButton.type = 'button'
+      removeButton.className = 'button-secondary'
+      removeButton.dataset.removeUserId = String(user.id)
+      removeButton.textContent = 'Remove'
+      actionCell.append(removeButton)
+      row.append(actionCell)
+      return row
+    }) : [Object.assign(document.createElement('tr'), { textContent: 'No users found.' })]))
+    if (!users.length) {
+      const row = body.firstElementChild
+      const cell = document.createElement('td')
+      cell.colSpan = 5
+      cell.textContent = 'No users found.'
+      row.replaceChildren(cell)
+    }
+    setMessage(message, '')
+  } catch (error) {
+    body.replaceChildren()
+    setMessage(message, `Unable to load users: ${errorText(error)}`)
+  }
+}
+
+document.querySelector('#user-form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const form = event.currentTarget
+  const button = form.querySelector('button[type="submit"]')
+  const message = document.querySelector('#user-message')
+  button.disabled = true
+  setMessage(message, 'Adding user…')
+  try {
+    await apiRequest('/users', {
+      token: session.accessToken,
+      method: 'POST',
+      body: {
+        name: document.querySelector('#user-name-input').value.trim(),
+        username: document.querySelector('#user-username-input').value.trim(),
+        email: document.querySelector('#user-email-input').value.trim(),
+        password: document.querySelector('#user-password-input').value,
+        roles: [document.querySelector('#user-role-input').value],
+      },
+    })
+    form.reset()
+    setMessage(message, 'User added.')
+    await loadUsers()
+  } catch (error) {
+    setMessage(message, errorText(error))
+  } finally {
+    button.disabled = false
+  }
+})
+
+document.querySelector('#users-body').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-remove-user-id]')
+  if (!button || !session) return
+  const row = button.closest('tr')
+  const username = row?.children[1]?.textContent ?? 'this user'
+  if (!window.confirm(`Remove ${username}?`)) return
+  button.disabled = true
+  setMessage(document.querySelector('#users-message'), `Removing ${username}…`)
+  try {
+    await apiRequest(`/users/${button.dataset.removeUserId}`, { token: session.accessToken, method: 'DELETE' })
+    setMessage(document.querySelector('#users-message'), 'User removed.')
+    await loadUsers()
+  } catch (error) {
+    button.disabled = false
+    setMessage(document.querySelector('#users-message'), errorText(error))
+  }
+})
+
+document.querySelector('#refresh-users-button').addEventListener('click', () => void loadUsers())
+
 function decimalToMicros(value) {
   const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(String(value))
   if (!match) throw new Error(`Invalid decimal value from API: ${value}`)
